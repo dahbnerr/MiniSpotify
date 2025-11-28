@@ -193,13 +193,13 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+app.MapOpenApi();
+app.UseSwagger();
+app.UseSwaggerUI();
+
 // Middlewares
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.UseSwagger();
-    app.UseSwaggerUI();
-    
     app.UseCors("Dev");
 }
 else
