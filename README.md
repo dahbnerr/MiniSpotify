@@ -93,7 +93,7 @@ erDiagram
     ARTIST ||--o{ ALBUM : "1-N"
     ARTIST ||--|| ARTIST_DETAIL : "1-1"
     ALBUM ||--o{ SONG : "1-N"
-    PLAYLIST o--o{ SONG : "N-M"
+    PLAYLIST o{--o{ SONG : "N-M"
 
     USER {
         Guid Id
@@ -106,23 +106,26 @@ erDiagram
         string Name
         string Genre
     }
+    ARTIST_DETAIL {
+        Guid Id
+        string Biography
+        string WebsiteUrl
+        string ManagerContact
+    }
     ALBUM {
         Guid Id
         string Title
         DateTime ReleaseDate
-        Guid ArtistId
     }
     SONG {
         Guid Id
         string Title
         int DurationSeconds
-        Guid AlbumId
     }
     PLAYLIST {
         Guid Id
         string Name
         bool IsPublic
-        Guid UserId
     }
 ```
 
