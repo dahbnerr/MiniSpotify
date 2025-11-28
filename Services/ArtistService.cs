@@ -21,13 +21,13 @@ namespace MiniSpotify.Services
                 Id = a.Id,
                 Name = a.Name,
                 Genre = a.Genre,
-                ArtistDetail = new ArtistDetailResponseDto
+                ArtistDetail = a.ArtistDetail!=null ? new ArtistDetailResponseDto
                 {
                   Id  = a.ArtistDetail.Id,
                   Biography = a.ArtistDetail.Biography,
                   ManagerContact = a.ArtistDetail.ManagerContact,
                   WebsiteUrl = a.ArtistDetail.WebsiteUrl,
-                },
+                } : null,
                 Albums = a.Albums.Select(al => new AlbumResponseDto
                 {
                     Id = al.Id,
@@ -49,18 +49,19 @@ namespace MiniSpotify.Services
         public async Task<ArtistResponseDto?> GetByIdAsync(Guid id)
         {
             var artist = await _repository.GetByIdAsync(id);
+            if  (artist == null) return null;
             return new ArtistResponseDto
             {
                 Id = artist.Id,
                 Name = artist.Name,
                 Genre = artist.Genre,
-                ArtistDetail = new ArtistDetailResponseDto
+                ArtistDetail = artist.ArtistDetail!=null ? new ArtistDetailResponseDto
                 {
-                    Id = artist.ArtistDetail.Id,
+                    Id  = artist.ArtistDetail.Id,
                     Biography = artist.ArtistDetail.Biography,
                     ManagerContact = artist.ArtistDetail.ManagerContact,
                     WebsiteUrl = artist.ArtistDetail.WebsiteUrl,
-                },
+                } : null,
                 Albums = artist.Albums.Select(al => new AlbumResponseDto
                 {
                     Id = al.Id,
@@ -94,28 +95,6 @@ namespace MiniSpotify.Services
                 Id = artist.Id,
                 Name = artist.Name,
                 Genre = artist.Genre,
-                ArtistDetail = new ArtistDetailResponseDto
-                {
-                    Id = artist.ArtistDetail.Id,
-                    Biography = artist.ArtistDetail.Biography,
-                    ManagerContact = artist.ArtistDetail.ManagerContact,
-                    WebsiteUrl = artist.ArtistDetail.WebsiteUrl,
-                },
-                Albums = artist.Albums.Select(al => new AlbumResponseDto
-                {
-                    Id = al.Id,
-                    Artist = al.Artist.Name,
-                    Title = al.Title,
-                    CoverUrl = al.CoverUrl,
-                    ReleaseDate = al.ReleaseDate,
-                    Songs = al.Songs.Select(s=>new SongResponseDto
-                    {
-                        Id=s.Id,
-                        Album = s.Album.Title,
-                        Title = s.Title,
-                        DurationSeconds = s.DurationSeconds
-                    }).ToList()
-                }).ToList()
             };
         }
 

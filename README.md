@@ -1,31 +1,31 @@
-# 🎵 Mini Spotify API
+# Mini Spotify API
 
-## 📖 Project Overview
+## Project Overview
 
 **Mini Spotify** is a robust backend API designed to emulate the core functionality of a music streaming service. It serves as a comprehensive catalog management system where administrators can curate content (Artists, Albums, Songs) and users can explore music and manage their own personalized playlists.
 
 This project demonstrates a clean implementation of a layered architecture using .NET 9, focusing on role-based security, data integrity, and performance.
 
-### 🌟 Key Features
+### Key Features
 *   **Catalog Management:** Full CRUD operations for Artists, their Details (Bio/Contact), Albums, and Songs.
 *   **Playlist System:** Users can create private or public playlists and manage their song collections.
 *   **Role-Based Access Control (RBAC):** Strict separation of concerns:
     *   **Guests:** View the music catalog.
-    *   **Users:** Manage playlists.
+    *   **Users:** Manage playlists and view song details.
     *   **Admins:** Curate the database (Add/Edit/Remove Music).
 *   **Security:** Implements JWT (JSON Web Token) with Access and Refresh token rotation.
 *   **Resilience:** Built-in Rate Limiting to prevent abuse.
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 *   [Docker Desktop](https://www.docker.com/products/docker-desktop) (Recommended)
 *   [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 *   [Postman](https://www.postman.com/) (For testing)
 
-### 🛠️ Installation
+### Installation
 
 1.  **Clone the Repository**
     ```bash
@@ -60,12 +60,12 @@ This project demonstrates a clean implementation of a layered architecture using
     ```
 
 5.  **Access the API**
-    *   **Swagger UI:** `http://localhost:5037/swagger/index.html` (or the port configured in your launchSettings).
+    *   **Swagger UI:** `http://localhost:5037/swagger/index.html`
     *   **API Root:** `http://localhost:5037/api`
 
 ---
 
-## 🏗️ Architecture & Tech Stack
+## Architecture & Tech Stack
 
 *   **Framework:** .NET 9 (ASP.NET Core Web API)
 *   **Database:** PostgreSQL 16
@@ -75,7 +75,7 @@ This project demonstrates a clean implementation of a layered architecture using
 *   **Utilities:** DotNetEnv, BCrypt.Net
 *   **Containerization:** Docker & Docker Compose
 
-### ⏱️ Rate Limiting
+### Rate Limiting
 The API is protected by a **Fixed Window Limiter** to ensure stability.
 *   **Policy:** `fixed`
 *   **Limit:** 50 requests per 60 seconds.
@@ -83,7 +83,7 @@ The API is protected by a **Fixed Window Limiter** to ensure stability.
 
 ---
 
-## 📊 Database Model (ERD)
+## Database Model (ERD)
 
 The system uses a relational model with the following core relationships:
 
@@ -131,61 +131,107 @@ erDiagram
 
 ---
 
-## 🔐 Authentication & Roles
+## Authentication & Roles
 
 All protected endpoints require a valid **Bearer Token** in the Authorization header.
 
 | Role | Permissions |
 | :--- | :--- |
-| **Guest** (Unauthenticated) | Can view the list of Artists, Albums, and Songs. |
-| **User** | Can create and manage their own Playlists. Can view full catalog. |
-| **Admin** | Full control. Can create/update/delete Artists, Albums, and Songs. |
+| **Guest** | Can view the list of Artists, Albums, and Songs. |
+| **User** | Can create and manage playlists. Can view song details. |
+| **Admin** | Full control. Can create, update, and delete Artists, Albums, and Songs. |
 
 ---
 
-## 📡 API Reference
+## API Reference
 
-### 👤 Auth
+### Auth (Authentication)
 | Method | Endpoint | Description | Access |
 | :--- | :--- | :--- | :--- |
-| POST | `/api/Auth/register` | Create a new account. | 🔓 Public |
-| POST | `/api/Auth/login` | Log in to get tokens. | 🔓 Public |
-| POST | `/api/Auth/refresh` | Refresh an expired Access Token. | 🔓 Public |
-| POST | `/api/Auth/logout` | Invalidate the refresh token. | 🔓 Public |
+| POST | `/api/Auth/register` | Create a new account (User or Admin). | Public |
+| POST | `/api/Auth/login` | Log in to get Access and Refresh tokens. | Public |
+| POST | `/api/Auth/refresh` | Refresh an expired Access Token. | Public |
+| POST | `/api/Auth/logout` | Invalidate the refresh token. | Public |
 
-### 🎵 Catalog (Songs, Albums, Artists)
+### Artists
 | Method | Endpoint | Description | Access |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/Artist` | Get all artists. | 🔓 Public |
-| POST | `/api/Artist` | Create a new artist. | 🛡️ **Admin** |
-| GET | `/api/Album` | Get all albums. | 🔓 Public |
-| POST | `/api/Album` | Create a new album for an artist. | 🛡️ **Admin** |
-| GET | `/api/Song` | Get all songs. | 🔓 Public |
-| POST | `/api/Song` | Add a song to an album. | 🛡️ **Admin** |
-| GET | `/api/ArtistDetail/{artistId}` | Get bio/contact info for an artist. | 🔓 Public |
+| GET | `/api/Artist` | Get all artists. | Public |
+| GET | `/api/Artist/{id}` | Get details of a specific artist. | Public |
+| POST | `/api/Artist` | Create a new artist. | Admin |
+| PUT | `/api/Artist/{id}` | Update artist information. | Admin |
+| DELETE | `/api/Artist/{id}` | Delete an artist. | Admin |
 
-### 🎧 Playlists
+### Artist Details
 | Method | Endpoint | Description | Access |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/Playlist` | Get my playlists (and public ones). | 🔐 User |
-| POST | `/api/Playlist` | Create a new playlist. | 🔐 User |
-| POST | `/api/Playlist/{id}/songs/{songId}` | Add a song to a playlist. | 🔐 Owner |
-| DEL | `/api/Playlist/{id}/songs/{songId}` | Remove a song from a playlist. | 🔐 Owner |
+| GET | `/api/ArtistDetail/{artistId}` | Get bio and contact info for an artist. | Public |
+| POST | `/api/ArtistDetail` | Create details for an existing artist. | Admin |
+| PUT | `/api/ArtistDetail/{artistId}` | Update artist details. | Admin |
+
+### Albums
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/Album` | Get all albums. | Public |
+| GET | `/api/Album/{id}` | Get details of a specific album. | Public |
+| POST | `/api/Album` | Create a new album for an artist. | Admin |
+| PUT | `/api/Album/{id}` | Update album information. | Admin |
+| DELETE | `/api/Album/{id}` | Delete an album. | Admin |
+
+### Songs
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/Song` | Get all songs. | Public |
+| GET | `/api/Song/{id}` | Get details of a specific song. | Authenticated |
+| POST | `/api/Song` | Add a song to an album. | Admin |
+| PUT | `/api/Song/{id}` | Update song information. | Admin |
+| DELETE | `/api/Song/{id}` | Delete a song. | Admin |
+
+### Playlists
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/Playlist` | Get my playlists (and public ones). | Authenticated |
+| GET | `/api/Playlist/{id}` | Get details of a specific playlist. | Authenticated |
+| POST | `/api/Playlist` | Create a new playlist. | Authenticated |
+| PUT | `/api/Playlist/{id}` | Update playlist name or visibility. | Owner |
+| DELETE | `/api/Playlist/{id}` | Delete a playlist. | Owner |
+| POST | `/api/Playlist/{id}/songs/{songId}` | Add a song to a playlist. | Owner |
+| DELETE | `/api/Playlist/{id}/songs/{songId}` | Remove a song from a playlist. | Owner |
 
 ---
 
-## 📝 Request Examples
+## Request Examples
 
-### 1. Create an Artist (Admin)
+### 1. Register User
+**POST** `/api/Auth/register`
+```json
+{
+  "username": "MusicFan123",
+  "email": "fan@example.com",
+  "password": "SecurePassword123!",
+  "role": "User" 
+}
+```
+
+### 2. Login
+**POST** `/api/Auth/login`
+```json
+{
+  "email": "fan@example.com",
+  "password": "SecurePassword123!"
+}
+```
+
+### 3. Create an Artist (Admin)
 **POST** `/api/Artist`
 ```json
 {
-  "name": "The Weekend",
+  "name": "The Weeknd",
   "genre": "R&B"
 }
 ```
 
-### 2. Create an Album (Admin)
+### 4. Create an Album (Admin)
 **POST** `/api/Album`
 ```json
 {
@@ -196,7 +242,17 @@ All protected endpoints require a valid **Bearer Token** in the Authorization he
 }
 ```
 
-### 3. Create a Playlist (User)
+### 5. Create a Song (Admin)
+**POST** `/api/Song`
+```json
+{
+  "title": "Blinding Lights",
+  "durationSeconds": 200,
+  "albumId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}
+```
+
+### 6. Create a Playlist (User)
 **POST** `/api/Playlist`
 ```json
 {
@@ -205,6 +261,16 @@ All protected endpoints require a valid **Bearer Token** in the Authorization he
 }
 ```
 
-### 4. Add Song to Playlist
+### 7. Add Song to Playlist (User)
 **POST** `/api/Playlist/{playlistId}/songs/{songId}`
 *(No body required)*
+
+### 8. Update Artist Details (Admin)
+**PUT** `/api/ArtistDetail/{artistId}`
+```json
+{
+  "biography": "Global superstar...",
+  "websiteUrl": "https://theweeknd.com",
+  "managerContact": "management@xo.com"
+}
+```
