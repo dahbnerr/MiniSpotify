@@ -25,7 +25,6 @@ namespace MiniSpotify.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        [Authorize]
         public async Task<IActionResult> GetOne(Guid id)
         {
             var album = await _service.GetOne(id);

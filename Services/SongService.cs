@@ -52,7 +52,7 @@ namespace MiniSpotify.Services
         public async Task<SongResponseDto?> GetOne(Guid id)
         {
             Song? song =  await _songRepo.GetOne(id);
-            if (song == null) throw new Exception("Song doesnt exist.");
+            if (song == null) return null;
             var songResponse = new SongResponseDto
             {
                 Id = song.Id,

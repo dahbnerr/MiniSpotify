@@ -66,6 +66,7 @@ namespace MiniSpotify.Services
         public async Task<AlbumResponseDto?> GetOne(Guid id)
         {
             var album= await _albumRepo.GetOne(id);
+            if (album == null) return null;
             return new AlbumResponseDto
             {
                 Id = album.Id,
